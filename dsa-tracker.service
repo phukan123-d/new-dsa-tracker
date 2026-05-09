@@ -1,0 +1,32 @@
+[Unit]
+Description=DSA Tracker Flask Application
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/dsa-tracker/dsa-tracker
+Environment="PATH=/var/www/dsa-tracker/venv/bin"
+Environment="FLASK_ENV=production"
+Environment="FLASK_APP=app.py"
+
+# Load environment variables from .env file
+EnvironmentFile=/var/www/dsa-tracker/.env
+
+ExecStart=/var/www/dsa-tracker/venv/bin/gunicorn \
+    --workers 4 \
+    --worker-class sync \
+    --bind unix:/var/www/dsa-tracker/dsa-tracker.sock \
+    --timeout 120 \
+    --access-logfile /var/log/dsa-tracker/access.log \
+    --error-logfile /var/log/dsa-tracker/error.log \
+    wsgi:app
+
+Restart=always
+RestartSec=10
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
